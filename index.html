@@ -1,0 +1,38 @@
+<!doctype html> 
+<html style="background-color:white"> 
+	<head>
+		<title>Cobalt Analytics</title>
+		<link rel="stylesheet" type="text/css" href="style.css">
+		<script type="text/javascript" src="scripts.js"></script>
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	</head>
+	<body>
+		<h1>Cobalt Analytics (Playtest - May 2026)</h1>
+		<button onclick="pullFromGoogleSheet()" style="width:100%; height:50px;">Pull from Google Sheet</button>
+
+		<div class="row">
+
+			<div class="column-left">
+				<h2>Stats</h2>
+				<p id="statsPanel"></p>
+
+			</div>
+
+			<div class="column-spacer"></br></div>
+
+			<div class="column-right">
+				<h2>Received Analytics</h2>
+				<div class="row" style="display:flex; gap:10px; margin-bottom:10px;">
+					<input id="analyticFilter" placeholder="Filter by Analytic Name" style="flex:1; height:40px;" oninput="displayCSV()">
+					<input id="uuidFilter" placeholder="Filter by UUID" style="flex:1; height:40px;" oninput="displayCSV()">
+					<input id="usernameFilter" placeholder="Filter by Discord Username" style="flex:1; height:40px;" oninput="displayCSV()">
+					<input id="platformFilter" placeholder="Filter by Platform" style="flex:1; height:40px;" oninput="displayCSV()">
+				</div>
+
+				</br>
+
+				<div id="output"></div>
+			</div>
+		</div>
+	</body>
+</html>

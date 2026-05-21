@@ -1,0 +1,61 @@
+.row:after 
+{
+	content: "";
+	display: table;
+	clear: both;
+}
+
+.column-left
+{
+	padding-top: 0%;
+	float: left; 
+	width: 15%;
+	/* background-color:orange; */
+}
+
+.column-right
+{
+	padding-top: 0%;
+	float: left; 
+	width: 80%;
+	/* background-color:orange; */
+}
+
+.column-spacer
+{
+	padding-top: 0%;
+	float: left; 
+	width: 5%;
+	/* background-color:yellow; */
+}
+
+.addItemColumn
+{
+    padding-top: 0%;
+	float: left; 
+	width: 33.3333333333333333333333333%;
+	/* background-color:orange; */
+}
+
+#output table 
+{
+    border-collapse: collapse;
+    width: 100%;
+}
+
+#output th, #output td 
+{
+    border: 1px solid #ccc;
+    padding: 8px;
+}
+
+#output th 
+{
+    background: #f0f0f0;
+    font-weight: bold;
+}
+
+#output tr:nth-child(even) 
+{
+    background: #fafafa;
+}
