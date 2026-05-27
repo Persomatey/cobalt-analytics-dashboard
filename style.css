@@ -40,13 +40,17 @@
 #output table 
 {
     border-collapse: collapse;
-    width: 100%;
+    /* width: 100%; */
+	table-layout: fixed;
 }
 
-#output th, #output td 
+#output td, #output th
 {
     border: 1px solid #ccc;
     padding: 8px;
+	white-space: nowrap;
+	overflow: hidden;
+	box-sizing: border-box;
 }
 
 #output th 
@@ -58,4 +62,20 @@
 #output tr:nth-child(even) 
 {
     background: #fafafa;
+}
+
+input
+{
+	box-sizing: border-box;
+	margin: 0;
+}
+
+#filterBar input
+{
+	box-sizing: border-box;
+	margin: 0;
+	padding: 8px;
+	border: 1px solid #ccc;
+	font-family: inherit;
+	font-size: inherit;
 }

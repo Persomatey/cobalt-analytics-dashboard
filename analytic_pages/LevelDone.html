@@ -1,0 +1,242 @@
+<!doctype html> 
+<html style="background-color:white"> 
+	<head>
+		<title>Analytic: LevelDone</title>
+		<link rel="stylesheet" type="text/css" href="../style.css">
+		<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+		<script type="text/javascript" src="../scripts.js"></script>
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	</head>
+	<body>
+		<h1>
+			<button onclick="window.location.href='http://127.0.0.1:5000';" style="width:50px; height:22px; transform: translateY(-7px);">Home</button> 
+			LevelDone
+		</h1> 
+		<h2>Guidelines: 
+			<a href="https://github.com/DigitalHazardInc/ProjectCobalt/blob/main/ANALYTICS.md#LevelDone" target="_blank">
+				https://github.com/DigitalHazardInc/ProjectCobalt/blob/main/ANALYTICS.md#LevelDone
+			</a>
+		</h2>
+
+		<div class="row">
+
+			<div class="column-left">
+				<!-- Known UUID Panel-->
+				<div id="panelUUID"></div>
+				<script>
+					const path = "../panels/KnownUUIDPanel.html"; 
+					console.log(`Loading ${path}`);
+					fetch(path)
+						.then(response => response.text())
+						.then(text => document.getElementById("panelUUID").innerHTML = text); 
+				</script>
+
+				<!-- Stats Panel -->
+				<h2>Stats Panel</h2>
+				<p id="statsPanel"></p>
+				<p id="statsPanel_analytic"></p>
+			</div>
+
+			<div class="column-spacer"></br></div>
+
+			<div class="column-right">
+
+				<!-- Graph Panel -->
+				<h2>Graph Panel</h2>
+				
+				<div style="height:300px; width:475px;">
+					<canvas id="graphCanvas"></canvas>
+				</div>
+
+				<div style="margin-top:10px;">
+					Graph size:
+					<input id="xSize" type="number" placeholder="Min X value">
+					<input id="ySize" type="number" placeholder="Min Y value"> <br>
+					Columns:
+					<input id="xCol" type="number" placeholder="X column (e.g. 5)">
+					<input id="yCol" type="number" placeholder="Y column (e.g. 8)">
+					<button onclick="plotFromColumns(pageConfig.filter)">Plot Columns</button>
+				</div>
+
+				<!-- Table Panel -->
+				<h2>Table Panel</h2>
+				Filters:
+				<div id="filterBar" class="row"
+					style="display:flex; margin-bottom:10px;">
+				</div>
+
+				<div id="output"></div>
+			</div>
+
+			<script>
+				window.addEventListener("DOMContentLoaded", () => {
+
+					fetchFilteredData(
+						pageConfig.filter,
+						pageConfig.fieldCount,
+						pageConfig.headers,
+						pageConfig.columnWidths
+					);
+
+					// delay graph init until layout is painted
+					requestAnimationFrame(() => {
+						initializeGraph();
+					});
+				});
+			</script>
+	</body>
+</html>
+
+<script>
+	const pageConfig =
+	{
+		filter: "LevelDone",
+
+		fieldCount: 69,
+
+		headers:
+		[
+			'lobbyID', 
+			'playerID', 
+			'isMP', 
+			'timeInLevel', 
+			'levelWon', 
+			'playersCount', 
+			'playersAlive', 
+			'player1Chara', 
+			'player2Chara', 
+			'player3Chara', 
+			'player4Chara', 
+			'dodgesAvoid', 
+			'dodgesNtAvoid', 
+			'avFR', 
+			'avFR1Lows', 
+			'avFR01L', 
+			'avPing', 
+			'damP1Pawns', 
+			'damP1Toughs', 
+			'damP1Brutes', 
+			'damP2Pawns', 
+			'damP2Toughs', 
+			'damP2Brutes', 
+			'damP3Pawns', 
+			'damP3Toughs', 
+			'damP3Brutes', 
+			'damP4Pawns', 
+			'damP4Toughs', 
+			'damP4Brutes', 
+			'deathCountP', 
+			'deathCountT', 
+			'deathCountB', 
+			'pawnHexAtk1', 
+			'pawnHexAtk2', 
+			'pawnHexAtk3', 
+			'pawnHexAtk4', 
+			'toughHexAtk1', 
+			'toughHexAtk2', 
+			'toughHexAtk3', 
+			'toughHexAtk4', 
+			'bruteHexAtk1', 
+			'bruteHexAtk2', 
+			'bruteHexAtk3', 
+			'bruteHexAtk4', 
+			'bossHexAtk1', 
+			'bossHexAtk2', 
+			'bossHexAtk3', 
+			'bossHexAtk4', 
+			'pawnKamAtk1', 
+			'pawnKamAtk2', 
+			'pawnKamAtk3', 
+			'pawnKamAtk4', 
+			'toughKamAtk1', 
+			'toughKamAtk2', 
+			'toughKamAtk3', 
+			'toughKamAtk4', 
+			'bruteKamAtk1', 
+			'bruteKamAtk2', 
+			'bruteKamAtk3', 
+			'bruteKamAtk4', 
+			'bossKamAtk1', 
+			'bossKamAtk2', 
+			'bossKamAtk3', 
+			'bossKamAtk4'
+		],
+
+		columnWidths:
+		[
+			120, // analyticName
+			150, // realTimeStamp
+			180, // uuid
+			100,  // discordUser
+			80,  // platform
+			180, // lobbyID
+			80,  // playerID
+			65,  // isMP
+			100, // timeInLevel
+			80,  // levelWon
+			110, // playersCount
+			110, // playersAlive
+			110, // player1Chara
+			110, // player2Chara
+			110, // player3Chara
+			110, // player4Chara
+			110, // dodgesAvoid
+			115, // dodgesNtAvoid
+			55,  // avFR
+			100, // avFR1Lows
+			85,  // avFR01L
+			70,  // avPing 
+			110, // damP1Pawns
+			110, // damP1Toughs
+			110, // damP1Brutes
+			110, // damP2Pawns
+			110, // damP2Toughs
+			110, // damP2Brutes
+			110, // damP3Pawns
+			110, // damP3Toughs
+			110, // damP3Brutes
+			110, // damP4Pawns
+			110, // damP4Toughs
+			110, // damP4Brutes
+			110, // deathCountP
+			110, // deathCountT
+			110, // deathCountB
+			120, // 
+			120, // 
+			120, // 
+			120, // 
+			120, // 
+			120, // 
+			120, // 
+			120, // 
+			120, // 
+			120, // 
+			120, // 
+			120, // 
+			120, // 
+			120, // 
+			120, // 
+			120, // 
+			120, // 
+			120, // 
+			120, // 
+			120, // 
+			120, // 
+			120, // 
+			120, // 
+			120, // 
+			120, // 
+			120, // 
+			120, // 
+			120, // 
+			120, // 
+			120, // 
+			120, // 
+			120  // 
+		]
+	};
+
+	initializeAnalyticsPage(pageConfig);
+</script>
+
+

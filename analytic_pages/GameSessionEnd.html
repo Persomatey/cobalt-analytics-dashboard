@@ -1,0 +1,113 @@
+<!doctype html> 
+<html style="background-color:white"> 
+	<head>
+		<title>Analytic: GameSessionEnd</title>
+		<link rel="stylesheet" type="text/css" href="../style.css">
+		<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+		<script type="text/javascript" src="../scripts.js"></script>
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	</head>
+	<body>
+		<h1>
+			<button onclick="window.location.href='http://127.0.0.1:5000';" style="width:50px; height:22px; transform: translateY(-7px);">Home</button> 
+			GameSessionEnd
+		</h1> 
+		<h2>Guidelines: 
+			<a href="https://github.com/DigitalHazardInc/ProjectCobalt/blob/main/ANALYTICS.md#GameSessionEnd" target="_blank">
+				https://github.com/DigitalHazardInc/ProjectCobalt/blob/main/ANALYTICS.md#GameSessionEnd
+			</a>
+		</h2>
+		
+		<div class="row">
+
+			<div class="column-left">
+				<!-- Known UUID Panel-->
+				<div id="panelUUID"></div>
+				<script>
+					const path = "../panels/KnownUUIDPanel.html"; 
+					console.log(`Loading ${path}`);
+					fetch(path)
+						.then(response => response.text())
+						.then(text => document.getElementById("panelUUID").innerHTML = text); 
+				</script>
+
+				<!-- Stats Panel -->
+				<h2>Stats Panel</h2>
+				<p id="statsPanel"></p>
+				<p id="statsPanel_analytic"></p>
+			</div>
+
+			<div class="column-spacer"></br></div>
+
+			<div class="column-right">
+
+				<!-- Graph Panel -->
+				<h2>Graph Panel</h2>
+				
+				<div style="height:300px; width:475px;">
+					<canvas id="graphCanvas"></canvas>
+				</div>
+
+				<div style="margin-top:10px;">
+					Graph size:
+					<input id="xSize" type="number" placeholder="Min X value">
+					<input id="ySize" type="number" placeholder="Min Y value"> <br>
+					Columns:
+					<input id="xCol" type="number" placeholder="X column (e.g. 5)">
+					<input id="yCol" type="number" placeholder="Y column (e.g. 8)">
+					<button onclick="plotFromColumns(pageConfig.filter)">Plot Columns</button>
+				</div>
+
+				<!-- Table Panel -->
+				<h2>Table Panel</h2>
+				Filters:
+				<div id="filterBar" class="row"
+					style="display:flex; margin-bottom:10px;">
+				</div>
+
+				<div id="output"></div>
+			</div>
+
+			<script>
+				window.addEventListener("DOMContentLoaded", () => {
+
+					fetchFilteredData(
+						pageConfig.filter,
+						pageConfig.fieldCount,
+						pageConfig.headers,
+						pageConfig.columnWidths
+					);
+
+					// delay graph init until layout is painted
+					requestAnimationFrame(() => {
+						initializeGraph();
+					});
+				});
+			</script>
+	</body>
+</html>
+
+<script>
+	const pageConfig =
+	{
+		filter: "GameSessionEnd",
+
+		fieldCount: 5,
+
+		headers:
+		[
+			
+		],
+
+		columnWidths:
+		[
+			120,
+			150,
+			180,
+			100,
+			80,
+		]
+	};
+
+	initializeAnalyticsPage(pageConfig);
+</script>
