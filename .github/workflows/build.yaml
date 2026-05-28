@@ -1,0 +1,88 @@
+name: Build Electron App
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install Dependencies
+        run: npm install
+
+      - name: Get Latest Tag
+        id: tags
+        shell: powershell
+        run: |
+          git fetch --tags
+
+          $latestTag = git tag --sort=-v:refname | Select-Object -First 1
+
+          if (-not $latestTag)
+          {
+            $latestTag = "v0.0.0"
+          }
+
+          Write-Host "Latest Tag: $latestTag"
+
+          $version = $latestTag.TrimStart("v")
+          $parts = $version.Split(".")
+
+          $major = [int]$parts[0]
+          $minor = [int]$parts[1]
+          $patch = [int]$parts[2]
+
+          $patch++
+
+          $newTag = "v$major.$minor.$patch"
+
+          Write-Host "New Tag: $newTag"
+
+          echo "new_tag=$newTag" >> $env:GITHUB_OUTPUT
+
+      - name: Build Electron App
+        shell: powershell
+        run: |
+          $env:CSC_IDENTITY_AUTO_DISCOVERY="false"
+          npm run dist
+
+      - name: Compress Build
+        shell: powershell
+        run: |
+          Compress-Archive `
+            -Path "dist/win-unpacked/*" `
+            -DestinationPath "Cobalt-Analytics-Dashboard-${{ steps.tags.outputs.new_tag }}.zip"
+
+      - name: Create Git Tag
+        shell: powershell
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@github.com"
+
+          git tag ${{ steps.tags.outputs.new_tag }}
+          git push origin ${{ steps.tags.outputs.new_tag }}
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.tags.outputs.new_tag }}
+          name: Cobalt Analytics Dashboard ${{ steps.tags.outputs.new_tag }}
+          generate_release_notes: true
+          files: |
+            Cobalt-Analytics-Dashboard-${{ steps.tags.outputs.new_tag }}.zip

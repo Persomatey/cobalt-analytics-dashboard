@@ -32,12 +32,8 @@
       "!node_modules/.cache/**/*"
     ],
     "win": {
-      "target": "nsis",
+      "target": "portable",
       "icon": "icon.ico"
-    },
-    "nsis": {
-      "oneClick": false,
-      "allowToChangeInstallationDirectory": true
     }
   },
   "dependencies": {
