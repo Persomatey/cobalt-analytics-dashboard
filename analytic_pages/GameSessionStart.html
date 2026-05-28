@@ -13,9 +13,9 @@
 			GameSessionStart
 		</h1> 
 		<h2>Guidelines: 
-			<a href="https://github.com/DigitalHazardInc/ProjectCobalt/blob/main/ANALYTICS.md#GameSessionStart" target="_blank">
+			<a href="#" onclick="copyText('https://github.com/DigitalHazardInc/ProjectCobalt/blob/main/ANALYTICS.md#GameSessionStart'); return false;">
 				https://github.com/DigitalHazardInc/ProjectCobalt/blob/main/ANALYTICS.md#GameSessionStart
-			</a>
+			</a> <span id="copyRes"><- click to copy</span>
 		</h2>
 
 		<div class="row">
@@ -82,6 +82,15 @@
 					requestAnimationFrame(() => {
 						initializeGraph();
 					});
+
+					const checkInterval = setInterval(() => {
+						if (dataFetched) {
+							clearInterval(checkInterval); 
+							displayStats_GameSessionStart("GameSessionStart"); 
+						}
+					}, 50); 
+
+					
 				});
 			</script>
 	</body>

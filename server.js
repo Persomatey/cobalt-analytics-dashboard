@@ -4,7 +4,9 @@ const app = express();
 const PORT = 5000;
 
 app.use(express.json());
-app.use(express.static(".")); // serve HTML/JS files
+const path = require("path");
+
+app.use(express.static(path.join(__dirname)));
 
 const CSV_FILE = "data.csv";
 
@@ -72,6 +74,11 @@ app.post("/update", (req, res) =>
         if (err) return res.status(500).send("Error writing CSV.");
         res.send("OK");
     });
+});
+
+app.get("/", (req, res) =>
+{
+    res.sendFile(path.join(__dirname, "index.html"));
 });
 
 // Log  

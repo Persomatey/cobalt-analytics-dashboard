@@ -1,12 +1,12 @@
 let rows = [];
 let headers = [];
 
+let chart;
 let graphData = [];
-
 let sessionPoints = [];
 let originPoints = [];
 
-let chart;
+let dataFetched = false; 
 
 const columnSpacer = 30; 
 const SHEET_ID = "1X2bV0Si1NuLbnNsKYA4YLEspyictJiLIUXZ9pPnzqQ0";
@@ -31,6 +31,8 @@ async function pullFromGoogleSheet()
     if (!postRes.ok)
         throw new Error("Failed to overwrite local CSV");
 
+	console.log(`Google Sheet pulled: ${postRes.ok}`);
+	// console.log(`CSV data:\n${csvText}`);  
     return true;
 }
 
@@ -284,24 +286,17 @@ function formatHeader(str)
 	return (str || "").trim();
 }
 
-function getTotalItemCount()
-{
-    return rows.length;
-}
-
-function getTotalItemsOfType(analyticName)
-{
-	return rows.filter(r => r[0] === `${analyticName}`).length;
-}
-
 //#region fetch data
 
 async function fetchData(columnSizes)
 {
     await pullFromGoogleSheet();
 
-    const res = await fetch("../data.csv");
+    // const res = await fetch("../data.csv");
+	const res = await fetch("/data");
     const text = await res.text();
+
+	// console.log(`current data.csv:\n${text}`); 
 
     const lines = text.split(/\r?\n/).filter(line => line.trim());
     headers = lines[0].split(",").map(h => formatHeader(h));
@@ -323,7 +318,7 @@ function fetchFilteredData(filter, fieldCount, replacedHeaders, columnSizes)
 
 			displayFilteredCSV(filter, fieldCount, replacedHeaders, columnSizes);
 			displayHomeStats(); 
-			displayStats_GameSessionStart(); 
+			dataFetched = true; 
 		});
 }
 
@@ -352,11 +347,29 @@ function displayHomeStats()
 	document.getElementById("statsPanel").innerHTML =  str; 
 }
 
-function displayStats_GameSessionStart()
+function displayStats_GameSessionStart(analyticName)
 {
+	let win = countOccurrencesInColumn(analyticName, 4, "Windows"); 
+	let mac = countOccurrencesInColumn(analyticName, 4, "Mac"); 
+	let lin = countOccurrencesInColumn(analyticName, 4, "Linux"); 
+	let edi = countOccurrencesInColumn(analyticName, 4, "Editor"); 
+
+	let arr = [win, mac, lin, edi]; 
+
 	const str = `<h3>GameSessionStart</h3>`
-	+ `<b>UUIDs:</b> ${''}<br>`
-	+ `<b>Platforms:</b> ${''}`
+	+ `<b>Unique UUIDs:</b> ${getUniqueCountByColumn(analyticName, 2)}`
+	+ `<br><b>Platforms:</b>`
+	+ `<br>Windows: ${win} <i>(${getPercentageInArray(arr, win)}%)</i>`
+	+ `<br>Mac: ${mac} <i>(${getPercentageInArray(arr, mac)}%)</i>`
+	+ `<br>Linux: ${lin} <i>(${getPercentageInArray(arr, lin)}%)</i>`
+	+ `<br>Editor: ${edi} <i>(${getPercentageInArray(arr, edi)}%)</i>`
+	+ `<br><b>First sessions:</b> ${countOccurrencesInColumn(analyticName, 5, "TRUE" || "True" || "true")}`
+	+ `<br><b>Returning sessions:</b> ${countOccurrencesInColumn(analyticName, 5, "FALSE" || "False" || "false")}`
+	+ `<br><b>Average per user:</b> ${getAverage(getValueFrequenciesByColumn(analyticName, 2))}`
+	+ `<br><b>Median per user:</b> ${getMedian(getValueFrequenciesByColumn(analyticName, 2))}`
+	+ `<br><b>Mode per user:</b> ${getMode(getValueFrequenciesByColumn(analyticName, 2))}`
+	+ `<br><b>Max of all users:</b> ${getMax(getValueFrequenciesByColumn(analyticName, 2))}`
+	+ `<br><b>Min of all users:</b> ${getMin(getValueFrequenciesByColumn(analyticName, 2))}`
 	;
 
 	document.getElementById("statsPanel_analytic").innerHTML =  str; 
@@ -436,6 +449,16 @@ function initializeAnalyticsPage(config)
 }
 
 //#region maths
+
+function getTotalItemCount()
+{
+    return rows.length;
+}
+
+function getTotalItemsOfType(analyticName)
+{
+	return rows.filter(r => r[0] === `${analyticName}`).length;
+}
 
 function getTotal(arr) 
 {
@@ -579,8 +602,100 @@ function getVariance(arr)
     return squaredDiffs.reduce((a, b) => a + b, 0) / arr.length;
 }
 
+function getUniqueCountByColumn(analyticName, columnIndex)
+{
+    const seen = new Set();
+
+    for (const r of rows)
+    {
+        const col0 = (r[0] || "").toString();
+
+        // filter by first column match
+        if (col0 !== analyticName) 
+		{
+			continue;
+		}
+
+        const value = r[columnIndex];
+
+        if (value === undefined || value === null || value === "") 
+		{
+			continue;
+		}
+
+        seen.add(value);
+    }
+
+    return seen.size;
+}
+
+function countOccurrencesInColumn(analyticName, columnIndex, targetValue)
+{
+    let count = 0;
+
+    const match = (analyticName || "").toString().toLowerCase().trim();
+    const target = (targetValue || "").toString().toLowerCase().trim();
+
+    for (const r of rows)
+    {
+        const col0 = (r[0] || "").toString().toLowerCase().trim();
+
+        // filter by first column
+        if (col0 !== match) continue;
+
+        const value = (r[columnIndex] || "").toString().toLowerCase().trim();
+
+        if (value === target)
+        {
+            count++;
+        }
+    }
+
+    return count;
+}
+
+function getPercentageInArray(arr, target)
+{
+	let total = 0; 
+
+	for(var i = 0; i < arr.length; i++)
+	{
+		total += arr[i]; 
+	}
+
+	let fl = target / total; 
+
+	return (fl * 100).toFixed(2); 
+	// return fl; 
+}
+
+function getValueFrequenciesByColumn(analyticName, columnIndex)
+{
+    const counts = {};
+
+    const target = (analyticName || "").toString().toLowerCase().trim();
+
+    for (const r of rows)
+    {
+        const col0 = (r[0] || "").toString().toLowerCase().trim();
+
+        // filter by analytic
+        if (col0 !== target) continue;
+
+        const value = (r[columnIndex] || "").toString().trim();
+
+        if (!value) continue;
+
+        counts[value] = (counts[value] || 0) + 1;
+    }
+
+    // return just the counts as an array (like you requested)
+    return Object.values(counts);
+}
+
 //#endregion
 
+//#region graph stuff
 
 function initializeGraph()
 {
@@ -715,3 +830,22 @@ function normalizeValue(v)
     const n = parseFloat(v);
     return isNaN(n) ? null : n;
 }
+
+//#endregion graph stuff
+
+//#region subheader
+function copyText(text)
+{
+    navigator.clipboard.writeText(text)
+        .then(() =>
+        {
+            console.log(`Copied: ${text}`);
+			document.getElementById("copyRes").innerHTML = "<- copied!";
+        })
+        .catch(err =>
+        {
+            console.error("Failed to copy text:", err);
+			document.getElementById("copyRes").innerHTML = "<- failed to copy";
+        });
+}
+//#endregion subheader
